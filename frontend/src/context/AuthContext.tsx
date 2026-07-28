@@ -6,6 +6,12 @@ export interface User {
   name: string;
   email: string;
   createdAt?: string;
+  role?: {
+    id: number;
+    name: string;
+    description?: string;
+    permissions?: { name: string }[];
+  } | null;
 }
 
 interface AuthContextType {

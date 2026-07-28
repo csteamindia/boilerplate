@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { User } from '../models/user.model.js';
+import { Role } from '../models/role.model.js';
+import { Permission } from '../models/permission.model.js';
 import { hashPassword, comparePassword } from '../utils/hash.js';
 import { generateToken } from '../utils/jwt.js';
 import { AuthenticatedRequest } from '../middleware/auth.middleware.js';
@@ -38,11 +40,18 @@ export async function register(req: Request, res: Response, next: NextFunction):
     // Hash the password
     const hashedPassword = await hashPassword(password);
 
+    // Find default User role
+    const defaultRole = await Role.findOne({
+      where: { name: 'User' },
+      include: [{ model: Permission, as: 'permissions', attributes: ['name'] }],
+    });
+
     // Save user to database via Sequelize
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
+      roleId: defaultRole ? defaultRole.id : null,
     });
 
     // Generate JWT token
@@ -55,6 +64,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
         id: user.id,
         name: user.name,
         email: user.email,
+        role: defaultRole,
       },
     });
   } catch (error) {
@@ -74,8 +84,18 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       return;
     }
 
-    // Find user by email
-    const user = await User.findOne({ where: { email } });
+    // Find user by email, including role and permissions
+    const user = await User.findOne({
+      where: { email },
+      include: [
+        {
+          model: Role,
+          as: 'role',
+          include: [{ model: Permission, as: 'permissions', attributes: ['name'] }],
+        },
+      ],
+    });
+
     if (!user) {
       res.status(401).json({ error: 'Invalid email or password' });
       return;
@@ -98,6 +118,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
         id: user.id,
         name: user.name,
         email: user.email,
+        role: (user as any).role,
       },
     });
   } catch (error) {
@@ -115,9 +136,22 @@ export async function getMe(req: AuthenticatedRequest, res: Response, next: Next
       return;
     }
 
-    // Fetch user details excluding password
+    // Fetch user details excluding password, including role and permissions
     const user = await User.findByPk(req.user.userId, {
       attributes: ['id', 'name', 'email', 'createdAt'],
+      include: [
+        {
+          model: Role,
+          as: 'role',
+          include: [
+            {
+              model: Permission,
+              as: 'permissions',
+              attributes: ['name'],
+            },
+          ],
+        },
+      ],
     });
 
     if (!user) {

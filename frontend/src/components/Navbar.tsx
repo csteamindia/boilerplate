@@ -31,14 +31,42 @@ export default function Navbar() {
             </NavLink>
           </li>
           {user && (
-            <li>
-              <NavLink 
-                to="/dashboard" 
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                Dashboard
-              </NavLink>
-            </li>
+            <>
+              <li>
+                <NavLink 
+                  to="/dashboard" 
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                >
+                  Dashboard
+                </NavLink>
+              </li>
+              <li>
+                <NavLink 
+                  to="/chat" 
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                >
+                  Chat
+                </NavLink>
+              </li>
+              <li>
+                <NavLink 
+                  to="/products" 
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                >
+                  Products
+                </NavLink>
+              </li>
+              {user.role?.permissions?.some((p) => p.name === 'manage_users') && (
+                <li>
+                  <NavLink 
+                    to="/users" 
+                    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                  >
+                    Users
+                  </NavLink>
+                </li>
+              )}
+            </>
           )}
         </ul>
 

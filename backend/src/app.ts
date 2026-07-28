@@ -5,11 +5,25 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 import { initDB } from './config/db.js';
 import apiRouter from './routes/index.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { initSocket } from './socket.js';
 
 const app = express();
+const server = createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST'],
+  },
+});
+
+// Initialize socket listeners
+initSocket(io);
+
 const PORT = process.env.PORT || 5000;
 
 // Global Middlewares
@@ -38,8 +52,8 @@ app.use(errorHandler);
 async function startServer() {
   try {
     await initDB();
-    app.listen(PORT, () => {
-      console.log(`[Server] Express server running at: http://localhost:${PORT}`);
+    server.listen(PORT, () => {
+      console.log(`[Server] Server running at: http://localhost:${PORT}`);
     });
   } catch (error) {
     console.error('[Server] Critical error starting Express server:', error);

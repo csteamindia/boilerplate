@@ -6,6 +6,7 @@ export class User extends Model {
   declare name: string;
   declare email: string;
   declare password: string;
+  declare roleId: number | null;
   declare readonly createdAt: Date;
   declare readonly updatedAt: Date;
 }
@@ -32,6 +33,14 @@ User.init(
     password: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    roleId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'roles',
+        key: 'id',
+      },
     },
   },
   {
